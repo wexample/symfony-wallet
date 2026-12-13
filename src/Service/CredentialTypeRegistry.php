@@ -60,6 +60,25 @@ final class CredentialTypeRegistry
         return array_keys($this->types);
     }
 
+    /**
+     * Each type as a screen offers it to choose from — the menu adding a
+     * credential, the filter of a list —: its name, its label, its icon, a
+     * key when it has none.
+     *
+     * @return list<array{value: string, label: string, icon: string}>
+     */
+    public function getChoices(): array
+    {
+        return array_map(
+            fn (string $type): array => [
+                'value' => $type,
+                'label' => $this->getLabel($type),
+                'icon' => $this->getIcon($type) ?? 'ph:bold/key',
+            ],
+            $this->names()
+        );
+    }
+
     public function getLabel(string $name): string
     {
         return ($this->types[$name] ?? null)?->getLabel() ?? $name;

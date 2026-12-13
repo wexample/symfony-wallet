@@ -3,9 +3,17 @@ services:
         autowire: true
         autoconfigure: true
         public: false
+        bind:
+            $credentialClass: '%wexample_symfony_wallet.credential_class%'
 
     Wexample\SymfonyWallet\Service\:
         resource: '../../Service/'
+
+    Wexample\SymfonyWallet\Command\:
+        resource: '../../Command/'
+
+    Wexample\SymfonyWallet\Security\:
+        resource: '../../Security/'
 
     # Their configuration is set by the extension.
     Wexample\SymfonyWallet\Service\CredentialTypeRegistry:
