@@ -74,3 +74,41 @@ final readonly class StorageCredentialUsageCounter implements CredentialUsageCou
 Who opens the connection is the app's too: `CredentialCheckService::ask()` marks the credential pending, saves it and dispatches `CredentialCheckAskedEvent`; the app's listener tests it — or sends it to a worker that does — and writes the outcome (`checkStatus`, `checkMessage`, `checkedAt`). `getOutcome()` reads it back.
 
 `CredentialPresenter` gives a credential in the api's shape of an entity, a secret's value never in it; the JS entity and repository are in `@wexample/symfony-wallet`.
+
+`CredentialTypeRegistry::getChoices()` gives each type as a screen offers it — `value`, `label`, `icon` —, for the menu adding a credential or a list's filter.
+
+## A credential an account holds
+
+A credential is the platform's by default: set by its administrators, on `/credentials/` (symfony-wallet-ds). An application whose accounts keep their own — a mailbox's password — has its entity implement `OwnedCredentialInterface`, mapped by `OwnedCredentialTrait`:
+
+```php
+#[ORM\Entity]
+class Credential extends AbstractCredential implements OwnedCredentialInterface
+{
+    use OwnedCredentialTrait;
+    // …
+}
+```
+
+The trait maps `owner_id` to `UserEntityInterface`, which the app resolves to its account class (`doctrine.orm.resolve_target_entities`), and removes the credential with its account. It overrides `isInternal()` and `internalCondition()`: an owned credential is no longer the platform's, so the administrators' pages leave it out, and the account's own list it.
+
+An application scoping its credentials another way — by project, say — overrides those two methods itself, as before.
+
+## Who may manage one
+
+`CredentialVoter::MANAGE`, on a credential: the account holding it, and nobody else — not an administrator; any other credential, `ROLE_ADMIN`.
+
+```php
+$this->denyAccessUnlessGranted(CredentialVoter::MANAGE, $credential);
+```
+
+## Encrypting what is still clear
+
+The values are written encrypted once `SECRET_ENCRYPTION_KEY` is set (symfony-security); those saved before stay clear until saved again. One command encrypts them all at once, and changes nothing when run again:
+
+```bash
+bin/console wallet:credential:encrypt --dry-run   # how many
+bin/console wallet:credential:encrypt
+```
+
+It reads the parameter table from the mapping of `credential_class`.
