@@ -4,6 +4,7 @@ namespace Wexample\SymfonyWallet\Security\Voter;
 
 use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Core\Authorization\AccessDecisionManagerInterface;
+use Symfony\Component\Security\Core\Authorization\Voter\Vote;
 use Symfony\Component\Security\Core\Authorization\Voter\Voter;
 use Wexample\SymfonyHelpers\Entity\Interfaces\UserEntityInterface;
 use Wexample\SymfonyHelpers\Helper\RoleHelper;
@@ -32,7 +33,7 @@ final class CredentialVoter extends Voter
         return self::MANAGE === $attribute && $subject instanceof AbstractCredential;
     }
 
-    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token): bool
+    protected function voteOnAttribute(string $attribute, mixed $subject, TokenInterface $token, ?Vote $vote = null): bool
     {
         if ($subject instanceof OwnedCredentialInterface && null !== $owner = $subject->getOwner()) {
             $user = $token->getUser();
