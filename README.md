@@ -1,6 +1,6 @@
 # symfony-wallet
 
-Version: 7.0.1
+Version: 7.0.2
 
 The credentials of a Symfony app kept as Doctrine entities, their types declared in its configuration, the php-wallet built from them
 
